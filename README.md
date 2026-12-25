@@ -1,6 +1,6 @@
 # Sitio de invitación
 
-- `/` muestra la invitación incluida en `invitacion/ibm_quantum.pdf`.
+- `/` muestra la invitación (`invitacion/ibm_quantum.pdf`) y el artículo enviado para la selección (`invitacion/q2-wh-quantum.pdf`).
 - `/admin` permite cambiarla por otra, con contraseña (opcional).
 
 ## Subir a GitHub

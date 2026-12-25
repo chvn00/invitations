@@ -21,6 +21,20 @@ const DEFAULT_META = {
   bundled: true,
 };
 
+// Animación que llegó adjunta al correo de aceptación.
+const GIF_FILE = 'QDC26_Accepted.gif';
+const GIF_HTML = '<img class="anim" src="/aceptado.gif" width="1920" height="1080" alt="Animación de IBM: QDC[26] Accepted, 11 al 13 de noviembre de 2026, Chicago, Illinois">';
+
+// Artículo enviado para la selección; acompaña a la invitación incluida.
+const ARTICLE_FILE = 'q2-wh-quantum.pdf';
+const ARTICLE_HTML = `<section>
+<h2>Artículo enviado para la selección</h2>
+<p class="paper" lang="en">Q²-WH: A Quantum-Native Wave-Harmony Optimizer with Kuramoto Entanglement for NISQ Devices</p>
+<p class="msg">Q²-WH es la versión cuántica nativa de Q-WH (Quantum-Waves Harmony), el optimizador inventado por César Valencia e inspirado en la resonancia de los diapasones. El artículo incluye su ejecución en ibm_fez, un procesador cuántico real de IBM.</p>
+<a class="btn" href="/articulo.pdf" target="_blank" rel="noopener">Abrir el artículo</a>
+<iframe src="/articulo.pdf" title="Artículo Q²-WH" loading="lazy"></iframe>
+</section>`;
+
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const app = express();
@@ -90,6 +104,10 @@ h1{font:600 clamp(28px,5vw,42px)/1.15 Georgia,serif;margin:0 0 12px;text-wrap:ba
 img.inv{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 16px #1d2b2822}
 iframe{display:block;width:100%;height:80vh;border:1px solid #cbd5d1;border-radius:6px;background:#fff}
 .btn,button{display:inline-block;margin:0 0 20px;padding:12px 20px;border:0;border-radius:6px;background:#1f5c4d;color:#fff;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.anim{display:block;width:100%;height:auto;margin:0 0 24px;border-radius:6px;background:#000}
+section{margin-top:56px;padding-top:40px;border-top:1px solid #cbd5d1}
+h2{font:600 clamp(23px,4vw,31px)/1.2 Georgia,serif;margin:0 0 12px}
+.paper{font-weight:600;margin:0 0 10px;max-width:65ch}
 form{display:grid;gap:18px;max-width:480px}
 label{display:grid;gap:6px;font-weight:600}
 input,textarea{width:100%;padding:11px;border:1px solid #9fb0aa;border-radius:6px;background:#fff;font:16px system-ui,sans-serif}
@@ -120,7 +138,7 @@ app.get('/', (req, res) => {
   const view = m.type === 'application/pdf'
     ? `<a class="btn" href="${url}" target="_blank" rel="noopener">Abrir la invitación</a><iframe src="${url}" title="${esc(m.title)}"></iframe>`
     : `<img class="inv" src="${url}" alt="${esc(m.title)}">`;
-  res.send(page(m.title, `<h1>${esc(m.title)}</h1>${m.message ? `<p class="msg">${esc(m.message)}</p>` : ''}${view}`));
+  res.send(page(m.title, `<h1>${esc(m.title)}</h1>${m.message ? `<p class="msg">${esc(m.message)}</p>` : ''}${m.bundled ? GIF_HTML : ''}${view}${m.bundled ? ARTICLE_HTML : ''}`));
 });
 
 app.get('/archivo/:name', (req, res) => {
@@ -129,6 +147,9 @@ app.get('/archivo/:name', (req, res) => {
   res.type(m.type);
   res.sendFile(m.file, { root: m.bundled ? DEFAULT_DIR : DATA_DIR });
 });
+
+app.get('/aceptado.gif', (req, res) => res.sendFile(GIF_FILE, { root: DEFAULT_DIR }));
+app.get('/articulo.pdf', (req, res) => res.sendFile(ARTICLE_FILE, { root: DEFAULT_DIR }));
 
 app.get('/salud', (req, res) => res.send('ok'));
 app.get('/admin', (req, res) => res.send(adminPage()));
